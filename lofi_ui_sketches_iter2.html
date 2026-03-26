@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lo-fi UI Sketches — LLM Inference Web App · Iteration 2</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, serif; background: #f5f4f0; color: #222; padding: 40px 24px; }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: #777; margin-bottom: 36px; }
+  .page-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; max-width: 900px; margin: 0 auto; }
+  .page-label { font-size: 11px; font-weight: 600; color: #888; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+  .screen { background: #fff; border: 1.5px solid #bbb; border-radius: 10px; overflow: hidden; }
+  .navbar { background: #f0eeea; border-bottom: 1px solid #ddd; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .logo-box { width: 60px; height: 10px; background: #ccc; border-radius: 3px; }
+  .nav-links { display: flex; gap: 8px; }
+  .nav-btn { width: 48px; height: 10px; background: #ddd; border-radius: 3px; }
+  .nav-btn.filled { background: #bbb; }
+  .screen-body { padding: 20px 16px; }
+
+  /* --- Sidebar + dashboard --- */
+  .sidebar { width: 140px; border-right: 1px solid #eee; padding: 14px 12px; flex-shrink: 0; }
+  .sidebar-avatar { display: flex; align-items: center; gap: 7px; margin-bottom: 14px; }
+  .avatar-circle { width: 26px; height: 26px; border-radius: 50%; background: #e0e0e0; border: 1px solid #ccc; }
+  .avatar-name { width: 55px; height: 8px; background: #ccc; border-radius: 2px; }
+  .sidebar-section-label { font-size: 9px; font-weight: 600; color: #aaa; letter-spacing: 0.07em; text-transform: uppercase; margin: 10px 0 5px; font-family: Georgia, serif; }
+  .sidebar-search { height: 22px; border: 1px solid #ccc; border-radius: 5px; background: #fafafa; margin-bottom: 8px; display: flex; align-items: center; padding: 0 6px; gap: 4px; }
+  .search-icon { width: 8px; height: 8px; background: #bbb; border-radius: 50%; flex-shrink: 0; }
+  .search-text { width: 70px; height: 6px; background: #e0e0e0; border-radius: 2px; }
+  .history-item { border-radius: 5px; padding: 5px 7px; margin-bottom: 4px; background: #f5f5f5; border: 1px solid #eee; }
+  .history-item.active { background: #e8e8e8; border-color: #ccc; }
+  .history-title { width: 80%; height: 7px; background: #ccc; border-radius: 2px; margin-bottom: 3px; }
+  .history-date { width: 55%; height: 6px; background: #e0e0e0; border-radius: 2px; }
+  .sidebar-divider { height: 1px; background: #eee; margin: 10px 0; }
+  .sidebar-bottom { height: 22px; border-radius: 5px; background: #eee; }
+
+  /* --- Chat area --- */
+  .dash-content { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; }
+  .chat-title-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .chat-title-text { width: 90px; height: 9px; background: #ccc; border-radius: 2px; }
+  .new-chat-btn { width: 62px; height: 20px; background: #e0e0e0; border-radius: 5px; border: 1px solid #ccc; }
+  .chat-area { border: 1px solid #eee; border-radius: 8px; padding: 12px; min-height: 150px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .bubble { border-radius: 8px; padding: 6px 10px; }
+  .bubble-user { background: #e8e8e8; align-self: flex-end; max-width: 65%; }
+  .bubble-ai { background: #f0f0f0; align-self: flex-start; max-width: 75%; }
+  .bubble-line { height: 7px; background: #ccc; border-radius: 2px; margin-bottom: 4px; }
+  .bubble-line.short { width: 60%; }
+  .bubble-line.med { width: 80%; }
+  .chat-input-row { display: flex; gap: 8px; align-items: center; }
+  .chat-input { flex: 1; height: 30px; border: 1px solid #bbb; border-radius: 6px; background: #fafafa; }
+  .send-btn { width: 30px; height: 30px; background: #ccc; border-radius: 6px; }
+
+  /* --- Search results page --- */
+  .search-page-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .search-page-input { flex: 1; height: 30px; border: 1.5px solid #bbb; border-radius: 6px; background: #fafafa; }
+  .search-go-btn { width: 36px; height: 30px; background: #ccc; border-radius: 6px; }
+  .search-result { border: 1px solid #eee; border-radius: 7px; padding: 10px 12px; margin-bottom: 8px; background: #fafafa; cursor: pointer; }
+  .result-title { width: 70%; height: 9px; background: #bbb; border-radius: 2px; margin-bottom: 5px; }
+  .result-date { width: 40%; height: 7px; background: #ddd; border-radius: 2px; margin-bottom: 5px; }
+  .result-snippet { width: 90%; height: 7px; background: #e5e5e5; border-radius: 2px; margin-bottom: 3px; }
+  .result-snippet.short { width: 65%; }
+  .result-tag { display: inline-block; width: 50px; height: 14px; background: #e8e8e8; border-radius: 3px; border: 1px solid #ddd; margin-top: 4px; }
+
+  /* Annotation */
+  .annotation { font-size: 11px; color: #888; margin-top: 8px; font-style: italic; display: flex; flex-direction: column; gap: 3px; font-family: Georgia, serif; }
+  .annotation span::before { content: "→ "; }
+
+  /* Flow */
+  .flow-section { max-width: 900px; margin: 32px auto 0; }
+  .flow-label { font-size: 11px; font-weight: 600; color: #888; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+  .flow-box { background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 14px 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #888; font-family: Georgia, serif; }
+  .flow-page { background: #f5f4f0; border: 1px solid #bbb; border-radius: 5px; padding: 4px 10px; color: #333; font-weight: 600; font-size: 12px; }
+
+  /* New features callout */
+  .new-badge { display: inline-block; font-size: 9px; font-weight: 700; background: #e0f0e0; border: 1px solid #bbb; color: #555; border-radius: 3px; padding: 1px 5px; vertical-align: middle; margin-left: 4px; letter-spacing: 0.04em; font-family: Georgia, serif; }
+  .section-header { max-width: 900px; margin: 0 auto 24px; }
+  .iter-note { font-size: 12px; color: #888; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 10px 14px; margin-bottom: 28px; max-width: 900px; margin-left: auto; margin-right: auto; font-family: Georgia, serif; line-height: 1.6; }
+  .iter-note strong { color: #444; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="section-header">
+  <h1>Lo-fi UI Sketches — LLM Inference Web App</h1>
+  <p class="subtitle">5 pages · wireframe fidelity · Iteration 2</p>
+</div>
+
+<div class="iter-note">
+  <strong>Iteration 2 changes:</strong> Pages 1–3 (Landing, Login, Create Account) are unchanged from Iteration 1.
+  The Dashboard has been updated to include conversation history in the sidebar with a search bar and resume support.
+  A new Search Results page has been added as Page 5.
+</div>
+
+<div class="page-grid">
+
+  <!-- Page 1: Landing (unchanged) -->
+  <div>
+    <p class="page-label">Page 1 — Landing page <span style="font-style:italic;font-size:10px;color:#aaa;">(unchanged from Iter 1)</span></p>
+    <div class="screen">
+      <div class="navbar">
+        <div class="logo-box"></div>
+        <div class="nav-links">
+          <div class="nav-btn"></div>
+          <div class="nav-btn filled"></div>
+        </div>
+      </div>
+      <div class="screen-body">
+        <div style="text-align:center;padding:24px 16px 20px;">
+          <div style="width:70%;height:14px;background:#ccc;border-radius:3px;margin:0 auto 10px;"></div>
+          <div style="width:85%;height:8px;background:#ddd;border-radius:3px;margin:0 auto 6px;"></div>
+          <div style="width:65%;height:8px;background:#ddd;border-radius:3px;margin:0 auto;"></div>
+          <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;">
+            <div style="border:1.5px solid #bbb;border-radius:6px;padding:7px 18px;font-size:11px;color:#888;font-family:Georgia,serif;">Login</div>
+            <div style="background:#ccc;border-radius:6px;padding:7px 18px;font-size:11px;color:#888;">Create Account</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px;">
+          <div style="border:1px solid #eee;border-radius:8px;padding:12px 10px;"><div style="width:22px;height:22px;background:#eee;border-radius:4px;margin-bottom:8px;"></div><div style="height:7px;background:#eee;border-radius:2px;margin-bottom:5px;"></div><div style="width:65%;height:7px;background:#eee;border-radius:2px;"></div></div>
+          <div style="border:1px solid #eee;border-radius:8px;padding:12px 10px;"><div style="width:22px;height:22px;background:#eee;border-radius:4px;margin-bottom:8px;"></div><div style="height:7px;background:#eee;border-radius:2px;margin-bottom:5px;"></div><div style="width:65%;height:7px;background:#eee;border-radius:2px;"></div></div>
+          <div style="border:1px solid #eee;border-radius:8px;padding:12px 10px;"><div style="width:22px;height:22px;background:#eee;border-radius:4px;margin-bottom:8px;"></div><div style="height:7px;background:#eee;border-radius:2px;margin-bottom:5px;"></div><div style="width:65%;height:7px;background:#eee;border-radius:2px;"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="annotation">
+      <span>Navbar: logo + Login / Create Account links</span>
+      <span>Hero: headline, description, two CTA buttons</span>
+      <span>Feature cards: brief value-prop blurbs</span>
+    </div>
+  </div>
+
+  <!-- Page 2: Login (unchanged) -->
+  <div>
+    <p class="page-label">Page 2 — Login <span style="font-style:italic;font-size:10px;color:#aaa;">(unchanged from Iter 1)</span></p>
+    <div class="screen">
+      <div class="navbar"><div class="logo-box"></div></div>
+      <div class="screen-body">
+        <div style="max-width:260px;margin:0 auto;">
+          <div style="width:50%;height:13px;background:#ccc;border-radius:3px;margin:0 auto 18px;"></div>
+          <div style="margin-bottom:12px;"><div style="width:40%;height:7px;background:#ddd;border-radius:2px;margin-bottom:5px;"></div><div style="border:1px solid #bbb;border-radius:6px;height:30px;width:100%;background:#fafafa;"></div></div>
+          <div style="margin-bottom:12px;"><div style="width:40%;height:7px;background:#ddd;border-radius:2px;margin-bottom:5px;"></div><div style="border:1px solid #bbb;border-radius:6px;height:30px;width:100%;background:#fafafa;"></div></div>
+          <div style="width:100%;height:32px;background:#ccc;border-radius:6px;margin-top:14px;"></div>
+          <div style="display:flex;align-items:center;gap:8px;margin:12px 0;"><div style="flex:1;height:1px;background:#e5e5e5;"></div><span style="font-size:10px;color:#aaa;font-family:Georgia,serif;">or</span><div style="flex:1;height:1px;background:#e5e5e5;"></div></div>
+          <div style="width:100%;height:32px;border:1.5px solid #bbb;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;"><div style="width:14px;height:14px;background:#e0e0e0;border-radius:2px;"></div><div style="width:100px;height:8px;background:#ddd;border-radius:2px;"></div></div>
+          <div style="text-align:center;margin-top:12px;"><div style="width:80%;height:7px;background:#ddd;border-radius:2px;margin:0 auto;"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="annotation">
+      <span>Email + password fields</span>
+      <span>"Login" submit button</span>
+      <span>"Login with Rutgers CAS" — redirects to cas.rutgers.edu</span>
+      <span>Link to Create Account page</span>
+    </div>
+  </div>
+
+  <!-- Page 3: Create Account (unchanged) -->
+  <div>
+    <p class="page-label">Page 3 — Create Account <span style="font-style:italic;font-size:10px;color:#aaa;">(unchanged from Iter 1)</span></p>
+    <div class="screen">
+      <div class="navbar"><div class="logo-box"></div></div>
+      <div class="screen-body">
+        <div style="max-width:260px;margin:0 auto;">
+          <div style="width:50%;height:13px;background:#ccc;border-radius:3px;margin:0 auto 18px;"></div>
+          <div style="margin-bottom:12px;"><div style="width:40%;height:7px;background:#ddd;border-radius:2px;margin-bottom:5px;"></div><div style="border:1px solid #bbb;border-radius:6px;height:30px;width:100%;background:#fafafa;"></div></div>
+          <div style="margin-bottom:12px;"><div style="width:40%;height:7px;background:#ddd;border-radius:2px;margin-bottom:5px;"></div><div style="border:1px solid #bbb;border-radius:6px;height:30px;width:100%;background:#fafafa;"></div></div>
+          <div style="margin-bottom:12px;"><div style="width:55%;height:7px;background:#ddd;border-radius:2px;margin-bottom:5px;"></div><div style="border:1px solid #bbb;border-radius:6px;height:30px;width:100%;background:#fafafa;"></div></div>
+          <div style="width:100%;height:32px;background:#ccc;border-radius:6px;margin-top:14px;"></div>
+          <div style="text-align:center;margin-top:12px;"><div style="width:80%;height:7px;background:#ddd;border-radius:2px;margin:0 auto;"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="annotation">
+      <span>Email, password, confirm password fields</span>
+      <span>"Submit" → creates account + auto-logs in</span>
+      <span>Link back to Login page</span>
+    </div>
+  </div>
+
+  <!-- Page 4: Dashboard (UPDATED) -->
+  <div>
+    <p class="page-label">Page 4 — Dashboard <span class="new-badge">UPDATED</span></p>
+    <div class="screen">
+      <div class="navbar">
+        <div class="logo-box"></div>
+        <div class="nav-btn" style="width:36px;"></div>
+      </div>
+      <div style="display:flex;min-height:280px;">
+        <div class="sidebar">
+          <div class="sidebar-avatar">
+            <div class="avatar-circle"></div>
+            <div class="avatar-name"></div>
+          </div>
+          <!-- Search bar NEW -->
+          <div class="sidebar-search">
+            <div class="search-icon"></div>
+            <div class="search-text"></div>
+          </div>
+          <div class="sidebar-section-label">Recent chats</div>
+          <!-- History items NEW -->
+          <div class="history-item active">
+            <div class="history-title"></div>
+            <div class="history-date"></div>
+          </div>
+          <div class="history-item">
+            <div class="history-title"></div>
+            <div class="history-date"></div>
+          </div>
+          <div class="history-item">
+            <div class="history-title"></div>
+            <div class="history-date"></div>
+          </div>
+          <div class="sidebar-divider"></div>
+          <div class="sidebar-bottom"></div>
+        </div>
+        <div class="dash-content">
+          <div class="chat-title-bar">
+            <div class="chat-title-text"></div>
+            <div class="new-chat-btn"></div>
+          </div>
+          <div class="chat-area">
+            <div class="bubble bubble-ai"><div class="bubble-line med"></div><div class="bubble-line short"></div></div>
+            <div class="bubble bubble-user"><div class="bubble-line"></div></div>
+            <div class="bubble bubble-ai"><div class="bubble-line med"></div><div class="bubble-line med"></div><div class="bubble-line short"></div></div>
+          </div>
+          <div class="chat-input-row">
+            <div class="chat-input"></div>
+            <div class="send-btn"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="annotation">
+      <span>Sidebar: search bar to filter history (NEW)</span>
+      <span>Sidebar: list of past conversations with timestamps (NEW)</span>
+      <span>Click a history item → resumes that conversation (NEW)</span>
+      <span>"New Chat" button starts a fresh conversation</span>
+      <span>Active chat highlighted in sidebar</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Page 5: Search Results (full width) -->
+<div style="max-width:900px;margin:32px auto 0;">
+  <p class="page-label">Page 5 — Search Results <span class="new-badge">NEW</span></p>
+  <div class="screen" style="max-width:440px;">
+    <div class="navbar">
+      <div class="logo-box"></div>
+      <div class="nav-btn" style="width:36px;"></div>
+    </div>
+    <div style="display:flex;min-height:260px;">
+      <div class="sidebar">
+        <div class="sidebar-avatar">
+          <div class="avatar-circle"></div>
+          <div class="avatar-name"></div>
+        </div>
+        <div class="sidebar-search" style="border:1.5px solid #bbb;">
+          <div class="search-icon"></div>
+          <div class="search-text"></div>
+        </div>
+        <div class="sidebar-section-label">Recent chats</div>
+        <div class="history-item"><div class="history-title"></div><div class="history-date"></div></div>
+        <div class="history-item"><div class="history-title"></div><div class="history-date"></div></div>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-bottom"></div>
+      </div>
+      <div class="dash-content">
+        <div style="font-size:10px;color:#aaa;font-family:Georgia,serif;margin-bottom:10px;">3 results for "…"</div>
+        <div class="search-result">
+          <div class="result-title"></div>
+          <div class="result-date"></div>
+          <div class="result-snippet"></div>
+          <div class="result-snippet short"></div>
+          <div class="result-tag"></div>
+        </div>
+        <div class="search-result">
+          <div class="result-title"></div>
+          <div class="result-date"></div>
+          <div class="result-snippet"></div>
+          <div class="result-tag"></div>
+        </div>
+        <div class="search-result">
+          <div class="result-title"></div>
+          <div class="result-date"></div>
+          <div class="result-snippet"></div>
+          <div class="result-snippet short"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="annotation" style="max-width:440px;">
+    <span>Search bar in sidebar triggers this results view</span>
+    <span>Each result shows: chat title, date, and a text snippet</span>
+    <span>Click a result → resumes that conversation (Dashboard view)</span>
+    <span>Result count shown at top ("3 results for…")</span>
+  </div>
+</div>
+
+<!-- Flow -->
+<div class="flow-section" style="margin-bottom:40px;">
+  <p class="flow-label">Page transition flow</p>
+  <div class="flow-box">
+    <span class="flow-page">Landing</span>
+    <span>→ Login / Create Account →</span>
+    <span class="flow-page">Login</span>
+    <span>→ success →</span>
+    <span class="flow-page">Dashboard</span>
+    <span>·</span>
+    <span class="flow-page">Create Account</span>
+    <span>→ auto-login →</span>
+    <span class="flow-page">Dashboard</span>
+    <span>·</span>
+    <span>type in search bar →</span>
+    <span class="flow-page">Search Results</span>
+    <span>→ click result →</span>
+    <span class="flow-page">Dashboard</span>
+    <span>(resumed chat)</span>
+    <span>·</span>
+    <span>Logout → </span>
+    <span class="flow-page">Landing</span>
+  </div>
+</div>
+
+</body>
+</html>
